@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Customer Service Chatbot - Live Demo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F9FA;
+            color: #111827;
+            line-height: 1.6;
+        }
+
+        /* Color System */
+        :root {
+            --primary-500: #0057FF;
+            --primary-100: #E6EFFF;
+            --primary-700: #0043C7;
+            --neutral-900: #111827;
+            --neutral-600: #4B5563;
+            --neutral-400: #9CA3AF;
+            --neutral-100: #F3F4F6;
+            --bg-page: #F8F9FA;
+            --bg-surface: #FFFFFF;
+            --success-500: #10B981;
+            --warning-500: #F59E0B;
+        }
+
+        /* Typography System */
+        .display-h1 {
+            font-size: 60px;
+            font-weight: 700;
+            line-height: 72px;
+            letter-spacing: -2%;
+            color: var(--neutral-900);
+        }
+
+        .heading-h2 {
+            font-size: 32px;
+            font-weight: 700;
+            line-height: 40px;
+            letter-spacing: -1%;
+            color: var(--neutral-900);
+        }
+
+        .subheading-h3 {
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 28px;
+            color: var(--neutral-900);
+        }
+
+        .body-text {
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 24px;
+            color: var(--neutral-900);
+        }
+
+        .small-label {
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 20px;
+            color: var(--neutral-900);
+        }
+
+        .caption {
+            font-size: 12px;
+            font-weight: 400;
+            line-height: 16px;
+            color: var(--neutral-600);
+        }
+
+        /* Spacing System */
+        .spacing-xs { padding: 8px; }
+        .spacing-sm { padding: 12px; }
+        .spacing-md { padding: 16px; }
+        .spacing-lg { padding: 24px; }
+        .spacing-xl { padding: 32px; }
+        .spacing-xxl { padding: 48px; }
+        .spacing-xxxl { padding: 96px; }
+
+        /* Container */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 560px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background-color: var(--bg-page);
+            padding: var(--spacing-xxxl) 0;
+        }
+
+        .hero-content {
+            max-width: 800px;
+        }
+
+        .hero h1 {
+            margin-bottom: 24px;
+        }
+
+        .hero-description {
+            font-size: 20px;
+            color: var(--neutral-600);
+            margin-bottom: 48px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            height: 56px;
+            padding: 0 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-500);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-700);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* Demo Section */
+        .demo-section {
+            padding: var(--spacing-xxxl) 0;
+            background-color: var(--bg-surface);
+        }
+
+        .demo-header {
+            text-align: center;
+            margin-bottom: 64px;
+        }
+
+        .demo-header h2 {
+            margin-bottom: 16px;
+        }
+
+        .demo-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+            margin-bottom: 64px;
+        }
+
+        .feature-card {
+            background: var(--bg-surface);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            text-align: center;
+        }
+
+        .feature-icon {
+            width: 64px;
+            height: 64px;
+            background-color: var(--primary-100);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            color: var(--primary-500);
+            font-size: 24px;
+        }
+
+        /* Chat Widget */
+        .chat-widget {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 400px;
+            max-height: 600px;
+            background: var(--bg-surface);
+            border-radius: 16px;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+            display: none;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .chat-widget.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            height: 64px;
+            padding: 0 24px;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--neutral-100);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-logo {
+            width: 32px;
+            height: 32px;
+            background: var(--primary-500);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .live-indicator {
+            background: var(--success-500);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .close-chat {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--neutral-600);
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            max-height: 400px;
+        }
+
+        .message {
+            margin-bottom: 16px;
+            display: flex;
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-bubble {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 20px;
+        }
+
+        .message.bot .message-bubble {
+            background: var(--neutral-100);
+            color: var(--neutral-900);
+        }
+
+        .message.user .message-bubble {
+            background: var(--primary-500);
+            color: white;
+        }
+
+        .typing-indicator {
+            background: var(--neutral-100);
+            color: var(--neutral-900);
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        .example-questions {
+            margin: 16px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .example-question {
+            background: var(--neutral-100);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            cursor: pointer;
+            color: var(--neutral-600);
+            transition: background-color 0.2s;
+        }
+
+        .example-question:hover {
+            background: var(--primary-100);
+            color: var(--primary-500);
+        }
+
+        .chat-input {
+            height: 56px;
+            padding: 0 24px;
+            border-top: 1px solid var(--neutral-100);
+            display: flex;
+            align-items: center;
+        }
+
+        .chat-input input {
+            flex: 1;
+            border: 1px solid var(--neutral-400);
+            border-radius: 8px;
+            padding: 16px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .chat-input input:focus {
+            border-color: var(--primary-500);
+        }
+
+        .send-button {
+            margin-left: 12px;
+            background: var(--primary-500);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 16px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .send-button:hover {
+            background: var(--primary-700);
+        }
+
+        /* Chat Toggle Button */
+        .chat-toggle {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 64px;
+            height: 64px;
+            background: var(--primary-500);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(0, 87, 255, 0.3);
+            transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 999;
+        }
+
+        .chat-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 32px rgba(0, 87, 255, 0.4);
+        }
+
+        /* Mobile Styles */
+        @media (max-width: 768px) {
+            .display-h1 {
+                font-size: 40px;
+                line-height: 48px;
+            }
+
+            .hero {
+                padding: 64px 0;
+                min-height: auto;
+            }
+
+            .hero-description {
+                font-size: 18px;
+            }
+
+            .chat-widget {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                width: 100%;
+                max-height: 100%;
+                border-radius: 0;
+            }
+
+            .container {
+                padding: 0 16px;
+            }
+
+            .demo-features {
+                grid-template-columns: 1fr;
+            }
+
+            .feature-card {
+                padding: 24px;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content fade-in-up">
+                <h1 class="display-h1">Instant Support, 24/7.<br>See It Live.</h1>
+                <p class="hero-description">Our AI-powered chatbot resolves 80% of customer queries instantly. Experience a live demo tailored for Greek businesses.</p>
+                <button class="btn btn-primary" onclick="openChat()">Try It Now</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Section -->
+    <section class="demo-section">
+        <div class="container">
+            <div class="demo-header fade-in-up">
+                <h2 class="heading-h2">Why Choose Our Chatbot?</h2>
+                <p class="body-text">Professional, reliable, and always available to serve your customers.</p>
+            </div>
+
+            <div class="demo-features">
+                <div class="feature-card fade-in-up">
+                    <div class="feature-icon">⚡</div>
+                    <h3 class="subheading-h3">Instant Responses</h3>
+                    <p class="body-text">Respond to customer queries in under 2 seconds, 24/7, 365 days a year.</p>
+                </div>
+
+                <div class="feature-card fade-in-up">
+                    <div class="feature-icon">💰</div>
+                    <h3 class="subheading-h3">Cost Savings</h3>
+                    <p class="body-text">Save up to €2,000 per month on customer service staff costs.</p>
+                </div>
+
+                <div class="feature-card fade-in-up">
+                    <div class="feature-icon">🌍</div>
+                    <h3 class="subheading-h3">Multilingual</h3>
+                    <p class="body-text">Supports Greek and English, perfect for local and international customers.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chat Toggle Button -->
+    <button class="chat-toggle" onclick="openChat()" title="Open Chat Demo">💬</button>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget" id="chatWidget">
+        <div class="chat-header">
+            <div class="chat-header-left">
+                <div class="chat-logo">CS</div>
+                <div>
+                    <div class="small-label">Customer Support Bot</div>
+                    <div class="caption">Demo Version</div>
+                </div>
+            </div>
+            <div class="live-indicator">LIVE</div>
+            <button class="close-chat" onclick="closeChat()">×</button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <!-- Messages will be populated by JavaScript -->
+        </div>
+
+        <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Type your message..." onkeypress="handleKeyPress(event)">
+            <button class="send-button" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        // Chatbot responses database
+        const chatbotResponses = {
+            'hello': [
+                "Hello! Welcome to our customer service. How can I assist you today?",
+                "Hi there! I'm here to help you with any questions you might have.",
+                "Greetings! What can I help you with today?"
+            ],
+            'hours': [
+                "Our business hours are Monday-Friday 9:00 AM - 6:00 PM, and Saturday 10:00 AM - 4:00 PM. We're closed on Sundays.",
+                "We're open Monday through Friday 9 AM to 6 PM, and Saturday 10 AM to 4 PM. Feel free to reach out during these hours!"
+            ],
+            'contact': [
+                "You can reach us at info@company.com or call us at +30 210 123 4567. You can also visit our office at Athens, Greece.",
+                "Contact us via email at support@company.com or phone at +30 210 123 4567. We're here to help!"
+            ],
+            'services': [
+                "We offer a range of services including customer support automation, live chat integration, and custom chatbot development. What specific service interests you?",
+                "Our main services include: 24/7 customer support, order processing, FAQ automation, and multi-language support. How can we help your business?"
+            ],
+            'pricing': [
+                "Our pricing starts at €199 for small businesses, €399 for medium enterprises, and €799 for large corporations. All plans include 24/7 support and customization.",
+                "We offer flexible pricing: Starter (€199), Professional (€399), and Enterprise (€799). Each plan includes different features and support levels. Would you like more details?"
+            ],
+            'orders': [
+                "To check your order status, please provide your order number. I can also help you place a new order or track an existing one.",
+                "I can assist with order inquiries, tracking, and new orders. What's your order number or what would you like to order?"
+            ],
+            'support': [
+                "I'm here to help! I can assist with general questions, technical support, billing inquiries, and more. What do you need help with?",
+                "Our support team is available 24/7. I can help answer questions, resolve issues, or connect you with a human agent if needed. How may I assist?"
+            ],
+            'payment': [
+                "We accept all major credit cards, PayPal, bank transfers, and cash payments. All transactions are secure and encrypted.",
+                "Payment options include Visa, Mastercard, PayPal, and bank transfer. We ensure all payments are processed securely."
+            ],
+            'returns': [
+                "We offer a 30-day return policy for all products. Items must be in original condition with receipt. Would you like to initiate a return?",
+                "Our return policy allows 30 days for returns with receipt. I can help you process a return or exchange. What's your order number?"
+            ],
+            'default': [
+                "I'm not sure I understand. Could you rephrase your question? I can help with business hours, contact info, services, pricing, orders, support, payments, and returns.",
+                "Let me help you with that. I can assist with questions about our hours, services, pricing, or any other inquiries. What would you like to know?"
+            ]
+        };
+
+        // Example questions for quick interaction
+        const exampleQuestions = [
+            "What are your business hours?",
+            "How can I contact you?",
+            "What services do you offer?",
+            "What's your pricing?",
+            "How do I place an order?"
+        ];
+
+        let chatOpen = false;
+
+        function openChat() {
+            document.getElementById('chatWidget').classList.add('active');
+            document.querySelector('.chat-toggle').style.display = 'none';
+            chatOpen = true;
+            
+            // Initialize chat with welcome message
+            setTimeout(() => {
+                addBotMessage("Hello! I'm your AI customer service assistant. I can help you with questions about our hours, services, pricing, and more. Try asking me something or click one of the example questions below!");
+                setTimeout(() => {
+                    showExampleQuestions();
+                }, 500);
+            }, 500);
+        }
+
+        function closeChat() {
+            document.getElementById('chatWidget').classList.remove('active');
+            document.querySelector('.chat-toggle').style.display = 'block';
+            chatOpen = false;
+        }
+
+        function addUserMessage(message) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user';
+            messageDiv.innerHTML = `<div class="message-bubble">${message}</div>`;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function addBotMessage(message) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            messageDiv.innerHTML = `<div class="message-bubble">${message}</div>`;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const messagesContainer = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.innerHTML = '<div class="typing-indicator">Typing...</div>';
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            return typingDiv;
+        }
+
+        function hideTypingIndicator(typingDiv) {
+            if (typingDiv && typingDiv.parentNode) {
+                typingDiv.parentNode.removeChild(typingDiv);
+            }
+        }
+
+        function showExampleQuestions() {
+            const messagesContainer = document.getElementById('chatMessages');
+            const exampleDiv = document.createElement('div');
+            exampleDiv.className = 'example-questions';
+            
+            exampleQuestions.forEach(question => {
+                const button = document.createElement('button');
+                button.className = 'example-question';
+                button.textContent = question;
+                button.onclick = () => {
+                    addUserMessage(question);
+                    setTimeout(() => getBotResponse(question), 500);
+                };
+                exampleDiv.appendChild(button);
+            });
+            
+            messagesContainer.appendChild(exampleDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function getBotResponse(userInput) {
+            const input = userInput.toLowerCase();
+            
+            // Check for keywords in user input
+            let response = null;
+            
+            if (input.includes('hello') || input.includes('hi') || input.includes('hey')) {
+                response = chatbotResponses.hello[Math.floor(Math.random() * chatbotResponses.hello.length)];
+            } else if (input.includes('hour') || input.includes('open') || input.includes('time')) {
+                response = chatbotResponses.hours[Math.floor(Math.random() * chatbotResponses.hours.length)];
+            } else if (input.includes('contact') || input.includes('phone') || input.includes('email')) {
+                response = chatbotResponses.contact[Math.floor(Math.random() * chatbotResponses.contact.length)];
+            } else if (input.includes('service') || input.includes('product') || input.includes('what do you do')) {
+                response = chatbotResponses.services[Math.floor(Math.random() * chatbotResponses.services.length)];
+            } else if (input.includes('price') || input.includes('cost') || input.includes('pricing') || input.includes('€') || input.includes('euro')) {
+                response = chatbotResponses.pricing[Math.floor(Math.random() * chatbotResponses.pricing.length)];
+            } else if (input.includes('order') || input.includes('buy') || input.includes('purchase')) {
+                response = chatbotResponses.orders[Math.floor(Math.random() * chatbotResponses.orders.length)];
+            } else if (input.includes('support') || input.includes('help') || input.includes('assist')) {
+                response = chatbotResponses.support[Math.floor(Math.random() * chatbotResponses.support.length)];
+            } else if (input.includes('pay') || input.includes('payment') || input.includes('card')) {
+                response = chatbotResponses.payment[Math.floor(Math.random() * chatbotResponses.payment.length)];
+            } else if (input.includes('return') || input.includes('refund') || input.includes('exchange')) {
+                response = chatbotResponses.returns[Math.floor(Math.random() * chatbotResponses.returns.length)];
+            }
+            
+            // If no specific response found, use default
+            if (!response) {
+                response = chatbotResponses.default[Math.floor(Math.random() * chatbotResponses.default.length)];
+            }
+            
+            return response;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                addUserMessage(message);
+                input.value = '';
+                
+                // Show typing indicator
+                const typingDiv = showTypingIndicator();
+                
+                // Simulate typing delay
+                setTimeout(() => {
+                    hideTypingIndicator(typingDiv);
+                    const response = getBotResponse(message);
+                    addBotMessage(response);
+                }, 1000 + Math.random() * 1000); // Random delay between 1-2 seconds
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Auto-open chat after 3 seconds for demo purposes
+        setTimeout(() => {
+            if (!chatOpen) {
+                openChat();
+            }
+        }, 3000);
+
+        // Add smooth scroll for "Try It Now" button
+        document.querySelector('.btn-primary').addEventListener('click', (e) => {
+            e.preventDefault();
+            openChat();
+        });
+
+        // Add fade-in animations on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('fade-in-up');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all cards for animation
+        document.querySelectorAll('.feature-card').forEach(card => {
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>
